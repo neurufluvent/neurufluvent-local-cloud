@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"os"
 	"time"
 
 	postgres "neurufluventlocalcloud/server/internal/users/data"
@@ -62,7 +63,7 @@ func (s *authService) GetProfile(ctx context.Context, email string) (*udtos.User
 }
 
 func CreateToken(subject string) (string, error) {
-	signingKey := []byte("mySecretKey")
+	signingKey := []byte(getEnv("mySecretKey", "mySecretKey"))
 
 	claims := jwt.RegisteredClaims{
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(72 * time.Hour)),
@@ -97,8 +98,16 @@ func (s *authService) LoginUser(ctx context.Context, request udtos.LoginUserDTO)
 	return CreateToken(existingUser.Email)
 }
 
+func getEnv(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return fallback
+}
+
 func (s *authService) ParseToken(tokenString string) (string, error) {
-	signingKey := []byte("mySecretKey")
+	env := getEnv("mySecretKey", "mySecretKey")
+	signingKey := []byte(env)
 
 	token, err := jwt.ParseWithClaims(tokenString, &jwt.RegisteredClaims{}, func(token *jwt.Token) (any, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
