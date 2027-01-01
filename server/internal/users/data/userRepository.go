@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"errors"
+	udtos "neurufluventlocalcloud/server/internal/users/dtos"
 
 	"gorm.io/gorm"
 )
@@ -10,7 +11,7 @@ import (
 var ErrUserNotFound = errors.New("user not found")
 
 type UserRepository interface {
-	Create(ctx context.Context, body UserEntity) (int64, error)
+	Create(ctx context.Context, body udtos.UserDTO) (int64, error)
 	GetById(ctx context.Context, Id int64) (*UserEntity, error)
 	Delete(ctx context.Context, Id int64) (bool, error)
 	GetByEmail(ctx context.Context, email string) (*UserEntity, error)
@@ -24,11 +25,11 @@ func NewUserRepository(db *gorm.DB) UserRepository {
 	return &userRepository{db: db}
 }
 
-func (r *userRepository) Create(ctx context.Context, body UserEntity) (int64, error) {
+func (r *userRepository) Create(ctx context.Context, body udtos.UserDTO) (int64, error) {
 	entity := UserEntity{
 		Email:        body.Email,
 		Username:     body.Username,
-		PasswordHash: body.PasswordHash,
+		PasswordHash: body.Password,
 		Role:         body.Role,
 	}
 
