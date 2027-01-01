@@ -52,6 +52,9 @@ func (s *authService) RegisterUser(ctx context.Context, request udtos.CreateUser
 func (s *authService) GetProfile(ctx context.Context, email string) (*udtos.UserDTOforResponse, error) {
 	user, err := s.userRepo.GetByEmail(ctx, email)
 	if err != nil {
+		if errors.Is(err, postgres.ErrUserNotFound) {
+			return nil, ErrProfileNotFound
+		}
 		return nil, err
 	}
 
@@ -77,6 +80,7 @@ func CreateToken(subject string) (string, error) {
 }
 
 var ErrInvalidCredentials = errors.New("invalid email or password")
+var ErrProfileNotFound = errors.New("profile not found")
 
 func (s *authService) LoginUser(ctx context.Context, request udtos.LoginUserDTO) (string, error) {
 	existingUser, err := s.userRepo.GetByEmail(ctx, request.Email)
